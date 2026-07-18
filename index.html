@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>CosmeticsStorage — Inventory</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Offline banner -->
+<div id="offline-banner" class="offline-banner hidden">No connection, please try again.</div>
+
+<!-- Global loading overlay -->
+<div id="loading-overlay" class="loading-overlay hidden">
+  <div class="spinner"></div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- LOGIN SCREEN -->
+<section id="login-screen" class="screen">
+  <div class="auth-card">
+    <h1 class="brand">CosmeticsStorage</h1>
+    <p class="brand-sub">Oriflame inventory tracker</p>
+    <form id="login-form" autocomplete="off">
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" name="password" placeholder="Enter password" required autocomplete="current-password">
+      <p id="login-error" class="field-error hidden">Incorrect password. Try again.</p>
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+  </div>
+</section>
+
+<!-- TOKEN SETUP SCREEN -->
+<section id="token-screen" class="screen hidden">
+  <div class="auth-card">
+    <h1 class="brand">Connect GitHub</h1>
+    <p class="brand-sub">One-time setup for this device</p>
+    <form id="token-form" autocomplete="off">
+      <label for="token-input">Personal Access Token</label>
+      <input type="password" id="token-input" name="token" placeholder="github_pat_..." required autocomplete="off">
+      <p class="field-note">This token is stored only in this browser and never shared.</p>
+      <p id="token-error" class="field-error hidden">Invalid token or missing repository access. Please check the token and try again.</p>
+      <button type="submit" class="btn btn-primary btn-block">Save &amp; Continue</button>
+    </form>
+  </div>
+</section>
+
+<!-- MAIN APP -->
+<section id="app-screen" class="screen hidden">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <h1 class="brand brand-sm">CosmeticsStorage</h1>
+      <button id="logout-btn" class="btn btn-ghost">Logout</button>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="inventory">Inventory</button>
+      <button class="tab-btn" data-tab="sales-history">Sales History</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+
+    <!-- INVENTORY TAB -->
+    <div id="tab-inventory" class="tab-panel active">
+      <div class="toolbar">
+        <input type="text" id="product-search" class="search-input" placeholder="Search products by name...">
+        <select id="category-filter" class="select-input">
+          <option value="">All categories</option>
+        </select>
+        <button id="add-product-btn" class="btn btn-primary">+ Add Product</button>
+      </div>
+      <div id="product-list" class="product-grid"></div>
+      <p id="product-empty" class="empty-state hidden">No products yet. Add your first product to get started.</p>
+    </div>
+
+    <!-- SALES HISTORY TAB -->
+    <div id="tab-sales-history" class="tab-panel">
+      <div class="summary-bar">
+        <div class="summary-card">
+          <span class="summary-label">Units sold</span>
+          <span id="summary-units" class="summary-value">0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Revenue</span>
+          <span id="summary-revenue" class="summary-value">€0.00</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <select id="sales-product-filter" class="select-input">
+          <option value="">All products</option>
+        </select>
+        <label class="date-label">From <input type="date" id="sales-date-from" class="select-input"></label>
+        <label class="date-label">To <input type="date" id="sales-date-to" class="select-input"></label>
+      </div>
+      <div class="table-scroll">
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="sales-table-body"></tbody>
+        </table>
+      </div>
+      <p id="sales-empty" class="empty-state hidden">No sales recorded yet.</p>
+    </div>
+
+  </main>
+</section>
+
+<!-- PRODUCT MODAL (Add / Edit) -->
+<div id="product-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="product-modal-title">Add Product</h2>
+      <button class="modal-close" data-close-modal="product-modal">&times;</button>
+    </div>
+    <form id="product-form">
+      <input type="hidden" id="product-id">
+      <label for="product-name">Name *</label>
+      <input type="text" id="product-name" required>
+
+      <label for="product-category">Category</label>
+      <input type="text" id="product-category" list="category-suggestions">
+      <datalist id="category-suggestions"></datalist>
+
+      <label for="product-url">Product URL</label>
+      <input type="url" id="product-url" placeholder="https://oriflame.com/...">
+
+      <div class="form-row">
+        <div>
+          <label for="product-quantity">Quantity *</label>
+          <input type="number" id="product-quantity" min="0" step="1" required>
+        </div>
+        <div>
+          <label for="product-cost">Cost price (EUR)</label>
+          <input type="number" id="product-cost" min="0" step="0.01">
+        </div>
+        <div>
+          <label for="product-sell">Sell price (EUR) *</label>
+          <input type="number" id="product-sell" min="0" step="0.01" required>
+        </div>
+      </div>
+
+      <p id="product-form-error" class="field-error hidden"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="product-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SELL MODAL -->
+<div id="sell-modal" class="modal-backdrop hidden">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2>Sell Product</h2>
+      <button class="modal-close" data-close-modal="sell-modal">&times;</button>
+    </div>
+    <form id="sell-form">
+      <input type="hidden" id="sell-product-id">
+      <p id="sell-product-name" class="sell-product-name"></p>
+      <p id="sell-stock-note" class="field-note"></p>
+      <label for="sell-quantity">Quantity sold</label>
+      <input type="number" id="sell-quantity" min="1" step="1" value="1" required>
+      <p id="sell-form-error" class="field-error hidden"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="sell-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm Sale</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/github-api.js"></script>
+<script src="js/products.js"></script>
+<script src="js/sales.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
